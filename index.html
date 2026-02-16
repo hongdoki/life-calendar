@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Calendar</title>
+    <meta name="color-scheme" content="light dark">
+</head>
+
+<body>
+
+    <header>
+        <h1 style="margin-bottom: 5px;">LIFE CALENDAR</h1>
+        <div id="stats"></div>
+        <p>[.] Lived | [ ] Future | NOW = This Month</p>
+    </header>
+    <main style="margin: 20px 0;">
+        <div id="calendar"></div>
+    </main>
+    <section>
+        <p>
+            Birth Month
+            <input type="month" id="dob" oninput="update()">
+        </p>
+
+        <p>
+            Milestones - format: "YYYY-MM : code : note" (e.g., 2010-01 : s : started school)<br>
+            <textarea id="milestones" rows="5"
+                style="width: 100%;"
+                oninput="update()" placeholder="2010-01 : s : Started School"></textarea>
+        </p>
+    </section>
+
+    <footer>
+        <p>Data stored locally in your browser.</p>
+    </footer>
+
+    <script>
+        window.onload = function () {
+            document.getElementById('dob').value = localStorage.getItem('user_dob') || "1995-01";
+            document.getElementById('milestones').value = localStorage.getItem('user_milestones') || "";
+            update();
+        };
+
+        function update() {
+            const dobValue = document.getElementById('dob').value;
+            const milestonesValue = document.getElementById('milestones').value;
+            if (!dobValue) return;
+
+            localStorage.setItem('user_dob', dobValue);
+            localStorage.setItem('user_milestones', milestonesValue);
+
+            const dob = new Date(dobValue + "-01");
+            const now = new Date();
+            const totalMonths = 80 * 12;
+
+            // 1. Calculate the current month index
+            const currentMonthIdx = (now.getFullYear() - dob.getFullYear()) * 12 + (now.getMonth() - dob.getMonth());
+
+            // 2. Parse User Milestones
+            const milestoneMap = {};
+            milestonesValue.split('\n').forEach(line => {
+                const parts = line.split(':');
+                if (parts.length >= 2) {
+                    const dateStr = parts[0].trim();
+                    let code = parts[1].trim();
+
+                    // Auto-wrap codes if not already wrapped
+                    if (!code.startsWith('[') && !code.endsWith(']')) {
+                        code = "[" + code + "]";
+                    }
+
+                    const mDate = new Date(dateStr + "-01");
+                    const idx = (mDate.getFullYear() - dob.getFullYear()) * 12 + (mDate.getMonth() - dob.getMonth());
+                    if (idx >= 0 && idx < totalMonths) {
+                        milestoneMap[idx] = code;
+                    }
+                }
+            });
+
+            // 3. Render
+            let display = "";
+            for (let i = 0; i < totalMonths; i++) {
+                if (i === currentMonthIdx) {
+                    display += "[NOW]"; // Automatic NOW tag
+                } else if (milestoneMap[i]) {
+                    display += milestoneMap[i];
+                } else {
+                    display += (i < currentMonthIdx) ? "[.]" : "[ ]";
+                }
+            }
+
+            document.getElementById('calendar').innerText = display;
+
+            // 4. Update Stats
+            const percentage = ((currentMonthIdx / totalMonths) * 100).toFixed(1);
+            document.getElementById('stats').innerText =
+                `STATUS: ${currentMonthIdx} MONTHS ELAPSED / ${totalMonths - currentMonthIdx} REMAINING (${percentage}%)`;
+        }
+    </script>
+</body>
+
+</html>
