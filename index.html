@@ -11,24 +11,25 @@
 <body>
 
     <header>
-        <h1 style="margin-bottom: 5px;">LIFE CALENDAR</h1>
+        <h1>This is a life calendar.</h1>
+        <p>
+            <input type="month" id="dob" oninput="update()">
+            given birth, 
+            <input type="number" id="lifespan" value="80" min="1" max="150" style="width: 50px;" oninput="update()">
+            years lifespan
+        </p>
         <div id="stats"></div>
-        <p>[.] Lived | [ ] Future | NOW = This Month</p>
+        <p>[.] lived | [ ] future </p>
     </header>
     <main style="margin: 20px 0;">
         <div id="calendar"></div>
     </main>
     <section>
         <p>
-            Birth Month
-            <input type="month" id="dob" oninput="update()">
-        </p>
-
-        <p>
-            Milestones - format: "YYYY-MM : code : note" (e.g., 2010-01 : s : started school)<br>
+            Milestones: "YYYY-MM : code : note" <br>
             <textarea id="milestones" rows="5"
                 style="width: 100%;"
-                oninput="update()" placeholder="2010-01 : s : Started School"></textarea>
+                oninput="update()" placeholder="2010-01 : s : started school"></textarea>
         </p>
     </section>
 
@@ -39,21 +40,24 @@
     <script>
         window.onload = function () {
             document.getElementById('dob').value = localStorage.getItem('user_dob') || "1995-01";
+            document.getElementById('lifespan').value = localStorage.getItem('user_lifespan') || "80";
             document.getElementById('milestones').value = localStorage.getItem('user_milestones') || "";
             update();
         };
 
         function update() {
             const dobValue = document.getElementById('dob').value;
+            const lifespanValue = document.getElementById('lifespan').value;
             const milestonesValue = document.getElementById('milestones').value;
             if (!dobValue) return;
 
             localStorage.setItem('user_dob', dobValue);
+            localStorage.setItem('user_lifespan', lifespanValue);
             localStorage.setItem('user_milestones', milestonesValue);
 
             const dob = new Date(dobValue + "-01");
             const now = new Date();
-            const totalMonths = 80 * 12;
+            const totalMonths = parseInt(lifespanValue) * 12;
 
             // 1. Calculate the current month index
             const currentMonthIdx = (now.getFullYear() - dob.getFullYear()) * 12 + (now.getMonth() - dob.getMonth());
@@ -96,7 +100,7 @@
             // 4. Update Stats
             const percentage = ((currentMonthIdx / totalMonths) * 100).toFixed(1);
             document.getElementById('stats').innerText =
-                `STATUS: ${currentMonthIdx} MONTHS ELAPSED / ${totalMonths - currentMonthIdx} REMAINING (${percentage}%)`;
+                `${currentMonthIdx} months elapsed / ${totalMonths - currentMonthIdx} remaining (${percentage}%)`;
         }
     </script>
 </body>
